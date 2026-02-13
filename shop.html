@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oceanica | Каталог</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body data-page="shop">
+    <div class="site-root">
+      <header class="site-nav">
+        <div class="nav-inner">
+          <a class="brand" href="index.html">Oceanica</a>
+
+          <button class="menu-toggle" aria-expanded="false" aria-label="Открыть меню">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <nav class="nav-links">
+            <a class="nav-link" data-page="home" href="index.html">Главная</a>
+            <a class="nav-link" data-page="projects" href="projects.html">Проекты</a>
+            <a class="nav-link" data-page="shop" href="shop.html">Каталог</a>
+            <a class="nav-link" data-page="contacts" href="contacts.html">Контакты</a>
+          </nav>
+
+
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="page-wrap">
+          <div class="container">
+            <header class="page-header reveal">
+              <p class="eyebrow">Каталог</p>
+              <h1>Аквариумы и оборудование</h1>
+              <p>
+                Выбирайте готовые конфигурации или используйте позиции как основу для персонального
+                комплекта под ваш проект.
+              </p>
+            </header>
+
+            <div class="filter-row reveal" id="shop-filters"></div>
+            <div class="products-grid" id="shop-products"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>© 2026 Oceanica. Аквариумы на заказ и сервисное обслуживание.</p>
+      </footer>
+    </div>
+  </body>
+</html>
+
+

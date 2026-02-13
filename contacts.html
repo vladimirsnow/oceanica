@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oceanica | Контакты</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body data-page="contacts">
+    <div class="site-root">
+      <header class="site-nav">
+        <div class="nav-inner">
+          <a class="brand" href="index.html">Oceanica</a>
+
+          <button class="menu-toggle" aria-expanded="false" aria-label="Открыть меню">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <nav class="nav-links">
+            <a class="nav-link" data-page="home" href="index.html">Главная</a>
+            <a class="nav-link" data-page="projects" href="projects.html">Проекты</a>
+            <a class="nav-link" data-page="shop" href="shop.html">Каталог</a>
+            <a class="nav-link" data-page="contacts" href="contacts.html">Контакты</a>
+          </nav>
+
+
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="page-wrap">
+          <div class="container">
+            <header class="page-header reveal">
+              <p class="eyebrow">Контакты</p>
+              <h1>Обсудим ваш аквариум</h1>
+              <p>
+                Напишите удобным способом, и мы подготовим концепт, смету и план работ под ваш
+                объект.
+              </p>
+            </header>
+
+            <div class="contact-layout">
+              <article class="contact-card reveal">
+                <h3>Связаться с нами</h3>
+                <p>
+                  Телефон:
+                  <a id="contact-phone-link" href="tel:+77001234567"></a>
+                </p>
+                <p>
+                  Email:
+                  <a id="contact-email-link" href="mailto:info@oceanica.kz"></a>
+                </p>
+                <p>
+                  Адрес:
+                  <span id="contact-address"></span>
+                </p>
+              </article>
+
+              <form class="contact-form reveal delay-1" id="contact-form">
+                <label>
+                  <span>Имя</span>
+                  <input type="text" placeholder="Как к вам обращаться" required />
+                </label>
+                <label>
+                  <span>Телефон или email</span>
+                  <input type="text" placeholder="+7 (...) или name@mail.com" required />
+                </label>
+                <label>
+                  <span>Комментарий</span>
+                  <textarea rows="4" placeholder="Кратко опишите задачу"></textarea>
+                </label>
+                <button class="btn btn-primary" type="submit">Отправить</button>
+              </form>
+            </div>
+
+            <iframe
+              class="map-frame reveal"
+              id="contacts-map"
+              title="Карта"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2907.911821190701!2d76.8821042!3d43.2113388!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x388368f1f6be8797%3A0x17d0f943ed043ba7!2z0JDQutCy0LDRgNC40YPQvNC90YvQuSDRgdCw0LvQvtC9IE9jZWFuaWNh!5e0!3m2!1sru!2skz!4v1770982662985!5m2!1sru!2skz"
+              style="border: 0"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+            
+            
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>© 2026 Oceanica. Аквариумы на заказ и сервисное обслуживание.</p>
+      </footer>
+    </div>
+  </body>
+</html>
+

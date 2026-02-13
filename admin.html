@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Oceanica | Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  </head>
+  <body class="bg-[#0a0a0a] text-gray-200 font-sans p-8">
+    <div id="admin" class="max-w-5xl mx-auto">
+      <header
+        class="flex justify-between items-center mb-12 pb-6 border-b border-white/10"
+      >
+        <h1 class="text-2xl font-bold tracking-tighter">
+          OCEANICA <span class="text-blue-500 ml-2">CMS</span>
+        </h1>
+        <a
+          href="index.html"
+          class="text-xs uppercase border border-white/20 px-4 py-2 rounded hover:bg-white hover:text-black"
+          >На сайт</a
+        >
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div class="md:col-span-1 space-y-6">
+          <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
+            <h2 class="text-lg font-bold mb-4">Добавить контент</h2>
+            <select
+              v-model="type"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            >
+              <option value="products">Товар в магазин</option>
+              <option value="projects">Проект в портфолио</option>
+              <option value="about">О компании (About)</option>
+            </select>
+
+            <input
+              v-model="form.name"
+              placeholder="Заголовок/Название"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            />
+            <input
+              v-model="form.price"
+              v-if="type==='products'"
+              type="number"
+              placeholder="Цена"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            />
+            <input
+              v-model="form.img"
+              placeholder="URL изображения"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            />
+
+            <textarea
+              v-model="form.description"
+              v-if="type==='projects' || type==='about'"
+              placeholder="Описание / Текст для About"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            ></textarea>
+
+            <input
+              v-model="form.gallery"
+              v-if="type==='about'"
+              placeholder="Gallery URLs (comma separated)"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            />
+            <input
+              v-model="form.contact"
+              v-if="type==='about'"
+              placeholder="Контакты (через запятую: телефон,email,адрес)"
+              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
+            />
+
+            <button
+              @click="save"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition text-sm"
+            >
+              Опубликовать
+            </button>
+
+            <!-- PREVIEW -->
+            <div
+              class="mt-6 p-4 bg-white/3 rounded-lg"
+              v-if="form.name || form.img || form.description || form.price"
+            >
+              <h4 class="text-xs uppercase text-gray-400 mb-2">Превью</h4>
+              <div class="flex gap-4 items-center">
+                <img
+                  :src="preview.img"
+                  class="w-28 h-20 object-cover rounded-md"
+                  alt="preview"
+                />
+                <div>
+                  <div class="font-bold text-sm">{{ preview.name }}</div>
+                  <div class="text-sm text-gray-400">
+                    {{ preview.description }}
+                  </div>
+                  <div class="text-sm mt-2 font-semibold">
+                    {{ preview.price ? preview.price + ' ₸' : '' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-8">
+          <section>
+            <h3
+              class="text-sm font-bold uppercase text-gray-500 mb-4 tracking-widest"
+            >
+              Товары
+            </h3>
+            <div class="space-y-2">
+              <div
+                v-for="p in db.products"
+                :key="p.id"
+                class="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5"
+              >
+                <span class="text-sm"
+                  >{{ p.name }} — <b>{{ p.price }} ₸</b></span
+                >
+                <button
+                  @click="remove('products', p.id)"
+                  class="text-red-500 text-xs hover:underline"
+                >
+                  Удалить
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h3
+              class="text-sm font-bold uppercase text-gray-500 mb-4 tracking-widest"
+            >
+              Проекты
+            </h3>
+            <div class="space-y-2">
+              <div
+                v-for="p in db.projects"
+                :key="p.id"
+                class="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5"
+              >
+                <span class="text-sm">{{ p.title }}</span>
+                <button
+                  @click="remove('projects', p.id)"
+                  class="text-red-500 text-xs hover:underline"
+                >
+                  Удалить
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      if (typeof DB !== "undefined") {
+        createApp({
+        data() {
+          return {
+            type: "products",
+            db: DB.getData(),
+            form: {
+              name: "",
+              price: 0,
+              img: "",
+              category: "Аквариумы",
+              description: "",
+              gallery: "",
+              contact: "",
+            },
+          };
+        },
+        computed: {
+          preview() {
+            if (this.type === "products") {
+              return {
+                name: this.form.name || "Название товара",
+                price: Number(this.form.price || 0),
+                img:
+                  this.form.img ||
+                  "https://via.placeholder.com/500x300?text=%D0%9F%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80",
+                description:
+                  this.form.description || "Короткое описание товара",
+              };
+            }
+            if (this.type === "projects") {
+              return {
+                name: this.form.name || "Название проекта",
+                img:
+                  this.form.img ||
+                  "https://via.placeholder.com/500x300?text=%D0%9F%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80",
+                description:
+                  this.form.description || "Короткое описание проекта",
+              };
+            }
+            return {
+              name: this.form.name || "About",
+              img: "",
+              description: this.form.description || "",
+            };
+          },
+        },
+        methods: {
+          async save() {
+            if (!this.form.name && this.type !== "about")
+              return alert("Введите название");
+
+            if (this.type === "products") {
+              const item = {
+                name: this.form.name,
+                price: Number(this.form.price || 0),
+                img: this.form.img,
+                category: this.form.category || "Оборудование",
+                description: this.form.description || "",
+              };
+              DB.addItem("products", item);
+              alert("Товар добавлен");
+            } else if (this.type === "projects") {
+              const item = {
+                title: this.form.name,
+                image: this.form.img,
+                category: this.form.category || "Бизнес",
+                description: this.form.description || "",
+              };
+              DB.addItem("projects", item);
+              alert("Проект добавлен");
+            } else if (this.type === "about") {
+              const gallery = this.form.gallery
+                ? this.form.gallery
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                : [];
+              const contactParts = this.form.contact
+                ? this.form.contact.split(",").map((s) => s.trim())
+                : [];
+              const about = {
+                title: this.form.name || DB.getData().about.title,
+                text: this.form.description || DB.getData().about.text,
+                gallery,
+                contacts: {
+                  phone: contactParts[0] || "",
+                  email: contactParts[1] || "",
+                  address: contactParts[2] || "",
+                },
+              };
+              DB.updateAbout(about);
+              alert("Информация о компании обновлена");
+            }
+
+            this.db = DB.getData();
+            // триггерим изменение localStorage чтобы другие вкладки увидели обновления
+            localStorage.setItem("oceanica_db", JSON.stringify(this.db));
+
+            this.form = {
+              name: "",
+              price: 0,
+              img: "",
+              category: "Аквариумы",
+              description: "",
+              gallery: "",
+              contact: "",
+            };
+          },
+          remove(type, id) {
+            if (confirm("Удалить?")) {
+              DB.deleteItem(type, id);
+              this.db = DB.getData();
+            }
+          },
+        },
+        }).mount("#admin");
+      } else {
+        document.getElementById("admin").innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-8">
+              <h1 class="text-2xl font-bold mb-4">OCEANICA CMS</h1>
+              <p class="text-gray-300">
+                Модуль данных временно отключён. Файл <code>db.js</code> удалён по запросу.
+              </p>
+              <p class="text-gray-400 mt-2">
+                Позже можно подключить новую БД и вернуть логику админ-панели.
+              </p>
+            </div>
+          </div>
+        `;
+      }
+    </script>
+  </body>
+</html>
