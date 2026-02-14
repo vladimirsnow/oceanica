@@ -1,7 +1,18 @@
 ﻿(() => {
   const PAGE = document.body.dataset.page || "home";
+  const CURRENT_CUSTOM_SLUG = PAGE === "custom" ? getCurrentSlug() : "";
 
-  const data = {
+  const FALLBACK_DATA = {
+    site: {
+      brand: "Oceanica",
+      footer: "© 2026 Oceanica. Аквариумы на заказ и сервисное обслуживание.",
+      nav: {
+        home: "Главная",
+        projects: "Проекты",
+        shop: "Каталог",
+        contacts: "Контакты",
+      },
+    },
     media: {
       heroImage: "images/external/pexels-2131903-hero-background.jpg",
       heroPoster: "images/external/pexels-213399-hero-poster.jpg",
@@ -9,131 +20,181 @@
       processVideo: "https://cdn.coverr.co/videos/coverr-fish-pond-4415/1080p.mp4",
       showroomVideo: "https://cdn.coverr.co/videos/coverr-fish-in-a-pond-2688/1080p.mp4",
     },
-    projects: [
-      {
-        id: 1,
-        title: "Панорамный аквариум для пентхауса",
-        category: "Частный интерьер",
-        image: "images/external/pexels-325044-project-penthouse.jpg",
-        description:
-          "Встроенная система 900 литров с тихим переливом и автоматикой контроля температуры.",
+    home: {
+      hero: {
+        eyebrow: "Магазин аквариумов на заказ",
+        title: "Аквариум, который становится частью интерьера",
+        text: "Проектируем, изготавливаем и обслуживаем аквариумы для квартир, офисов и коммерческих пространств.",
+        primaryButtonText: "Смотреть проекты",
+        secondaryButtonText: "Обсудить заказ",
+        mediaNote: "Живое видео с материалами и фактурой воды в реальном проекте.",
       },
-      {
-        id: 2,
-        title: "Акцентная витрина для ресторана",
-        category: "HoReCa",
-        image: "images/external/pexels-1125979-project-restaurant.jpg",
-        description:
-          "Композиционный морской аквариум в зоне ожидания с режимом вечерней подсветки.",
+      stats: [
+        { value: 180, label: "реализованных систем" },
+        { value: 11, label: "лет в аквариумистике" },
+        { value: 24, label: "часа поддержка сервиса" },
+      ],
+      services: {
+        title: "Что мы делаем",
+        text: "Полный цикл работ: от концепции до регулярного ухода.",
+        items: [
+          {
+            title: "Проект и визуализация",
+            text: "Подбираем форму, объём и систему фильтрации под ваш интерьер.",
+          },
+          {
+            title: "Сборка и монтаж",
+            text: "Изготавливаем аквариум и аккуратно интегрируем в интерьер.",
+          },
+          {
+            title: "Сервис и поддержка",
+            text: "Профилактика, диагностика оборудования и обновление акваскейпа.",
+          },
+        ],
       },
-      {
-        id: 3,
-        title: "Офисный модуль с живым рифом",
-        category: "Коммерческий объект",
-        image: "images/external/pexels-3012475-project-office.jpg",
-        description:
-          "Модуль 550 литров для open-space с скрытым техотсеком и недельным сервисом.",
+      featured: {
+        title: "Последние проекты",
+        text: "Примеры реализованных решений для частных и коммерческих пространств.",
+        linkText: "Все кейсы",
       },
-      {
-        id: 4,
-        title: "Семейный акваскейп в гостиной",
-        category: "Частный интерьер",
-        image: "images/external/pexels-1431469-project-livingroom.jpg",
-        description:
-          "Низкошумная система пресной воды с подбором рыб и растений под интерьер.",
+      videos: {
+        title: "Видео и атмосфера",
+        text: "Ненавязчивые ролики помогают понять настроение будущего аквариума.",
+        firstTitle: "Тихий водный ритм",
+        secondTitle: "Акцентный интерьерный блок",
       },
-    ],
-    products: [
-      {
-        id: 101,
-        name: "Oceanica Frame 600",
-        price: 1290000,
-        category: "Аквариумы",
-        img: "images/external/pexels-18420707-catalog-frame600.jpg",
-        description:
-          "Премиальный аквариум 600 л с оптивайтом, тумбой и бесшумной фильтрацией.",
+      aboutHeading: "О студии",
+      aboutButtonText: "Заказать консультацию",
+    },
+    projectsPage: {
+      eyebrow: "Портфолио",
+      title: "Проекты Oceanica",
+      text: "Реальные объекты с разными задачами.",
+    },
+    shopPage: {
+      eyebrow: "Каталог",
+      title: "Аквариумы и оборудование",
+      text: "Выбирайте готовые конфигурации или базу под персональный комплект.",
+    },
+    contactsPage: {
+      eyebrow: "Контакты",
+      title: "Обсудим ваш аквариум",
+      text: "Напишите удобным способом и мы подготовим концепт и смету.",
+      cardTitle: "Связаться с нами",
+      form: {
+        nameLabel: "Имя",
+        namePlaceholder: "Как к вам обращаться",
+        contactLabel: "Телефон или email",
+        contactPlaceholder: "+7 (...) или name@mail.com",
+        commentLabel: "Комментарий",
+        commentPlaceholder: "Кратко опишите задачу",
+        submitText: "Отправить",
       },
-      {
-        id: 102,
-        name: "Oceanica Line 320",
-        price: 790000,
-        category: "Аквариумы",
-        img: "images/external/pexels-18420812-catalog-line320.jpg",
-        description:
-          "Компактная система для квартиры: свет, фильтр, контроль подачи CO₂.",
-      },
-      {
-        id: 103,
-        name: "Фильтрационный блок ProFlow X",
-        price: 168000,
-        category: "Оборудование",
-        img: "images/external/pexels-3905050-catalog-proflowx.jpg",
-        description:
-          "Внешний фильтр с низким энергопотреблением для аквариумов до 800 литров.",
-      },
-      {
-        id: 104,
-        name: "LED-светильник Reef Spectrum",
-        price: 124000,
-        category: "Оборудование",
-        img: "images/external/pexels-4742439-catalog-reef-spectrum.jpg",
-        description:
-          "Регулируемый спектр света для пресноводных и морских систем.",
-      },
-      {
-        id: 105,
-        name: "Пакет сервиса Care 12",
-        price: 245000,
-        category: "Сервис",
-        img: "images/external/pexels-33322508-catalog-care12.jpg",
-        description:
-          "12 выездов в год, диагностика оборудования, химия воды и подбор расходников.",
-      },
-      {
-        id: 106,
-        name: "Запуск и акваскейп под ключ",
-        price: 195000,
-        category: "Сервис",
-        img: "images/external/pexels-31047031-catalog-aquascape.jpg",
-        description:
-          "Оформление, первичный запуск, подбор рыб, инструктаж и контроль в первые недели.",
-      },
-    ],
+    },
+    projects: [],
+    products: [],
     about: {
       title: "Создаём спокойные аквариумы, которые работают годами",
-      text: "Oceanica занимается индивидуальными аквариумными системами: от технического проекта и производства до сервиса после запуска. Мы делаем упор на тихую работу, простое обслуживание и визуально чистую интеграцию в интерьер.",
-      gallery: [
-        "images/external/pexels-35050316-about-gallery-01.jpg",
-        "images/external/pexels-34670878-about-gallery-02.jpg",
-        "images/external/pexels-34632409-about-gallery-03.jpg",
-        "images/external/pexels-35665806-about-gallery-04.jpg",
-        "images/external/pexels-34632394-about-gallery-05.jpg",
-        "images/external/pexels-16734581-about-gallery-06.jpg",
-      ],
+      text: "Oceanica занимается индивидуальными аквариумными системами.",
+      gallery: [],
       contacts: {
         phone: "+7 (700) 123-45-67",
         email: "info@oceanica.kz",
         address: "г. Алматы",
       },
+      mapEmbedUrl: "",
     },
+    customPages: [],
   };
 
+  let data = clone(FALLBACK_DATA);
   let revealObserver = null;
   let counterObserver = null;
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", () => {
+      void init();
+    });
   } else {
-    init();
+    void init();
   }
 
-  function init() {
+  async function init() {
+    data = await loadSiteData();
+    applyGlobalContent();
     initNav();
     renderPage();
     initRevealObserver();
     initCounterObserver();
     initHeroMotion();
     initContactForm();
+  }
+
+  async function loadSiteData() {
+    const sources = ["/api/public/site", "default-content.json"];
+
+    for (const source of sources) {
+      try {
+        const response = await fetch(source, { cache: "no-store" });
+        if (!response.ok) continue;
+        const payload = await response.json();
+        return normalizeData(payload);
+      } catch (_error) {
+        // ignore and try next source
+      }
+    }
+
+    return normalizeData(FALLBACK_DATA);
+  }
+
+  function normalizeData(raw) {
+    if (!isObject(raw)) return clone(FALLBACK_DATA);
+    return deepMerge(FALLBACK_DATA, raw);
+  }
+
+  function applyGlobalContent() {
+    const site = data.site || {};
+    const nav = site.nav || {};
+
+    document.querySelectorAll(".brand").forEach((brand) => {
+      brand.textContent = site.brand || "Oceanica";
+    });
+
+    setNavLabel("home", nav.home || "Главная");
+    setNavLabel("projects", nav.projects || "Проекты");
+    setNavLabel("shop", nav.shop || "Каталог");
+    setNavLabel("contacts", nav.contacts || "Контакты");
+
+    const footerText = site.footer || FALLBACK_DATA.site.footer;
+    document.querySelectorAll(".site-footer p").forEach((node) => {
+      node.textContent = footerText;
+    });
+
+    appendCustomNavLinks();
+  }
+
+  function setNavLabel(page, label) {
+    document.querySelectorAll(`.nav-link[data-page="${page}"]`).forEach((link) => {
+      link.textContent = label;
+    });
+  }
+
+  function appendCustomNavLinks() {
+    const pages = getPublishedCustomPages();
+    document.querySelectorAll(".nav-links").forEach((nav) => {
+      nav.querySelectorAll('.nav-link[data-generated="1"]').forEach((node) => node.remove());
+
+      pages.forEach((page) => {
+        const link = document.createElement("a");
+        link.className = "nav-link";
+        link.dataset.page = "custom";
+        link.dataset.slug = page.slug;
+        link.dataset.generated = "1";
+        link.href = `page.html?slug=${encodeURIComponent(page.slug)}`;
+        link.textContent = page.navTitle || page.title || page.slug;
+        nav.appendChild(link);
+      });
+    });
   }
 
   function initNav() {
@@ -150,7 +211,11 @@
     setMenuState(false);
 
     document.querySelectorAll(".nav-link[data-page]").forEach((link) => {
-      if (link.dataset.page === PAGE) link.classList.add("active");
+      const page = link.dataset.page || "";
+      const slug = link.dataset.slug || "";
+      const active = page === PAGE && (page !== "custom" || slug === CURRENT_CUSTOM_SLUG);
+      if (active) link.classList.add("active");
+
       link.addEventListener("click", () => setMenuState(false));
     });
 
@@ -180,6 +245,9 @@
       case "contacts":
         renderContacts();
         break;
+      case "custom":
+        renderCustomPage();
+        break;
       default:
         renderHome();
         break;
@@ -187,62 +255,108 @@
   }
 
   function renderHome() {
-    setImage("#hero-bg", data.media.heroImage);
-    setVideo("#hero-video", data.media.heroVideo, data.media.heroPoster);
-    setVideo("#process-video", data.media.processVideo);
-    setVideo("#showroom-video", data.media.showroomVideo);
+    const media = data.media || {};
+    const home = data.home || {};
+
+    setImage("#hero-bg", media.heroImage);
+    setVideo("#hero-video", media.heroVideo, media.heroPoster);
+    setVideo("#process-video", media.processVideo);
+    setVideo("#showroom-video", media.showroomVideo);
+
+    setText("#home-hero-eyebrow", home.hero?.eyebrow);
+    setText("#hero-title", home.hero?.title);
+    setText("#home-hero-description", home.hero?.text);
+    setText("#home-hero-primary-btn", home.hero?.primaryButtonText);
+    setText("#home-hero-secondary-btn", home.hero?.secondaryButtonText);
+    setText("#hero-media-note", home.hero?.mediaNote);
+
+    renderHomeStats(home.stats || []);
+
+    setText("#home-services-title", home.services?.title);
+    setText("#home-services-description", home.services?.text);
+    renderServiceCards(home.services?.items || []);
+
+    setText("#home-featured-title", home.featured?.title);
+    setText("#home-featured-description", home.featured?.text);
+    setText("#home-featured-link", home.featured?.linkText);
 
     const featured = document.getElementById("featured-projects");
-    if (featured) featured.innerHTML = data.projects.slice(0, 3).map(projectCardTemplate).join("");
+    if (featured) {
+      featured.innerHTML = (data.projects || [])
+        .slice(0, 3)
+        .map((project) => projectCardTemplate(project, "reveal"))
+        .join("");
+    }
 
-    const aboutTitle = document.getElementById("about-title");
-    if (aboutTitle) aboutTitle.textContent = data.about.title;
+    setText("#home-videos-title", home.videos?.title);
+    setText("#home-videos-description", home.videos?.text);
+    setText("#process-video-title", home.videos?.firstTitle);
+    setText("#showroom-video-title", home.videos?.secondTitle);
 
-    const aboutText = document.getElementById("about-text");
-    if (aboutText) aboutText.textContent = data.about.text;
+    setText("#home-about-heading", home.aboutHeading);
+    setText("#about-title", data.about?.title);
+    setText("#about-text", data.about?.text);
+    setText("#home-about-button", home.aboutButtonText);
 
     const gallery = document.getElementById("gallery-grid");
     if (gallery) {
-      gallery.innerHTML = data.about.gallery
+      gallery.innerHTML = (data.about?.gallery || [])
         .map(
-          (src) => `<figure class="gallery-item reveal"><img src="${escapeAttr(src)}" alt="Галерея аквариумов Oceanica" loading="lazy" /></figure>`,
+          (src, index) =>
+            `<figure class="gallery-item reveal ${index % 2 === 1 ? "delay-1" : ""}"><img src="${escapeAttr(src)}" alt="Галерея аквариумов Oceanica" loading="lazy" /></figure>`,
         )
         .join("");
     }
   }
 
   function renderProjects() {
+    const pageData = data.projectsPage || {};
+    setText("#projects-page-eyebrow", pageData.eyebrow);
+    setText("#projects-page-title", pageData.title);
+    setText("#projects-page-description", pageData.text);
+
     const container = document.getElementById("projects-grid");
-    if (container) container.innerHTML = data.projects.map(projectCardTemplate).join("");
+    if (container) {
+      container.innerHTML = (data.projects || [])
+        .map((project, index) => projectCardTemplate(project, index % 2 ? "reveal delay-1" : "reveal"))
+        .join("");
+    }
   }
 
   function renderShop() {
+    const pageData = data.shopPage || {};
+    setText("#shop-page-eyebrow", pageData.eyebrow);
+    setText("#shop-page-title", pageData.title);
+    setText("#shop-page-description", pageData.text);
+
     const filters = document.getElementById("shop-filters");
     const products = document.getElementById("shop-products");
     if (!filters || !products) return;
 
-    const allProducts = data.products;
+    const allProducts = Array.isArray(data.products) ? data.products : [];
     const categories = ["Все", ...new Set(allProducts.map((item) => item.category).filter(Boolean))];
     let currentFilter = "Все";
 
-    function renderFilters() {
+    const renderFilters = () => {
       filters.innerHTML = categories
         .map(
-          (category) => `<button class="filter-chip ${category === currentFilter ? "active" : ""}" data-category="${escapeAttr(category)}">${escapeHtml(category)}</button>`,
+          (category) =>
+            `<button class="filter-chip ${category === currentFilter ? "active" : ""}" data-category="${escapeAttr(category)}">${escapeHtml(category)}</button>`,
         )
         .join("");
-    }
+    };
 
-    function renderProducts() {
+    const renderProducts = () => {
       const list = currentFilter === "Все" ? allProducts : allProducts.filter((item) => item.category === currentFilter);
       products.innerHTML = list
         .map(
-          (product) => `<article class="product-card reveal"><img class="product-image" src="${escapeAttr(product.img)}" alt="${escapeAttr(product.name)}" loading="lazy" /><div class="product-copy"><span>${escapeHtml(product.category || "")}</span><h3>${escapeHtml(product.name || "")}</h3><p>${escapeHtml(product.description || "")}</p><div class="product-footer"><strong>${formatPrice(product.price)} ₸</strong><a class="btn btn-secondary" href="contacts.html">Оставить заявку</a></div></div></article>`,
+          (product) =>
+            `<article class="product-card reveal"><img class="product-image" src="${escapeAttr(product.img || "")}" alt="${escapeAttr(product.name || "")}" loading="lazy" /><div class="product-copy"><span>${escapeHtml(product.category || "")}</span><h3>${escapeHtml(product.name || "")}</h3><p>${escapeHtml(product.description || "")}</p><div class="product-footer"><strong>${formatPrice(product.price)} ₸</strong><a class="btn btn-secondary" href="contacts.html">Оставить заявку</a></div></div></article>`,
         )
         .join("");
 
       initRevealObserver();
-    }
+    };
 
     filters.onclick = (event) => {
       const button = event.target.closest("[data-category]");
@@ -257,7 +371,24 @@
   }
 
   function renderContacts() {
-    const contacts = data.about.contacts || {};
+    const pageData = data.contactsPage || {};
+    const contacts = data.about?.contacts || {};
+
+    setText("#contacts-page-eyebrow", pageData.eyebrow);
+    setText("#contacts-page-title", pageData.title);
+    setText("#contacts-page-description", pageData.text);
+    setText("#contacts-card-title", pageData.cardTitle);
+
+    const form = pageData.form || {};
+    setText("#contact-form-name-label", form.nameLabel);
+    setText("#contact-form-contact-label", form.contactLabel);
+    setText("#contact-form-comment-label", form.commentLabel);
+    setText("#contact-form-submit", form.submitText);
+
+    setPlaceholder("#contact-form-name", form.namePlaceholder);
+    setPlaceholder("#contact-form-contact", form.contactPlaceholder);
+    setPlaceholder("#contact-form-comment", form.commentPlaceholder);
+
     const phone = contacts.phone || "+7 (700) 123-45-67";
     const email = contacts.email || "info@oceanica.kz";
     const address = contacts.address || "г. Алматы";
@@ -276,6 +407,99 @@
 
     const addressNode = document.getElementById("contact-address");
     if (addressNode) addressNode.textContent = address;
+
+    const map = document.getElementById("contacts-map");
+    if (map && data.about?.mapEmbedUrl) {
+      map.src = data.about.mapEmbedUrl;
+    }
+  }
+
+  function renderCustomPage() {
+    const eyebrowNode = document.getElementById("custom-page-eyebrow");
+    const titleNode = document.getElementById("custom-page-title");
+    const descriptionNode = document.getElementById("custom-page-description");
+    const heroWrap = document.getElementById("custom-page-hero-wrap");
+    const heroImage = document.getElementById("custom-page-hero");
+    const blocksNode = document.getElementById("custom-page-blocks");
+
+    if (!eyebrowNode || !titleNode || !descriptionNode || !blocksNode) return;
+
+    const pages = getPublishedCustomPages();
+    const page = pages.find((item) => item.slug === CURRENT_CUSTOM_SLUG);
+
+    if (!page) {
+      eyebrowNode.textContent = "Страница";
+      titleNode.textContent = "Страница не найдена";
+      descriptionNode.textContent = "Проверьте ссылку или создайте страницу в админ-панели.";
+      blocksNode.innerHTML = "";
+      if (heroWrap) heroWrap.style.display = "none";
+      return;
+    }
+
+    document.title = `${data.site?.brand || "Oceanica"} | ${page.title || page.navTitle || page.slug}`;
+
+    eyebrowNode.textContent = page.eyebrow || "Дополнительная страница";
+    titleNode.textContent = page.title || page.navTitle || "Страница";
+    descriptionNode.textContent = page.description || "";
+
+    if (heroWrap && heroImage) {
+      if (page.heroImage) {
+        heroWrap.style.display = "block";
+        heroImage.src = page.heroImage;
+        heroImage.alt = page.title || "Изображение страницы";
+      } else {
+        heroWrap.style.display = "none";
+      }
+    }
+
+    const blocks = Array.isArray(page.blocks) ? page.blocks : [];
+    blocksNode.innerHTML = blocks
+      .map((block, index) => {
+        const hasImage = Boolean(block.image);
+        return `<article class="custom-block-card reveal ${index % 2 ? "delay-1" : ""}">${
+          hasImage ? `<img src="${escapeAttr(block.image)}" alt="${escapeAttr(block.title || page.title || "Блок")}" loading="lazy" />` : ""
+        }<div class="custom-block-copy"><h3>${escapeHtml(block.title || "Блок")}</h3><p>${escapeHtml(block.text || "")}</p></div></article>`;
+      })
+      .join("");
+  }
+
+  function renderHomeStats(stats) {
+    const node = document.getElementById("hero-stats");
+    if (!node) return;
+
+    const list = (Array.isArray(stats) && stats.length ? stats : FALLBACK_DATA.home.stats).slice(0, 6);
+    node.innerHTML = list
+      .map(
+        (item) =>
+          `<article class="stat-chip"><strong data-target="${Number(item.value || 0)}">0</strong><span>${escapeHtml(item.label || "")}</span></article>`,
+      )
+      .join("");
+  }
+
+  function renderServiceCards(items) {
+    const node = document.getElementById("home-services-grid");
+    if (!node) return;
+
+    const list = Array.isArray(items) && items.length ? items : FALLBACK_DATA.home.services.items;
+    node.innerHTML = list
+      .slice(0, 9)
+      .map((item, index) => {
+        const delayClass = index === 1 ? "delay-1" : index === 2 ? "delay-2" : "";
+        const idx = String(index + 1).padStart(2, "0");
+        return `<article class="service-card reveal ${delayClass}"><span class="service-index">${idx}</span><h3>${escapeHtml(item.title || "")}</h3><p>${escapeHtml(item.text || "")}</p></article>`;
+      })
+      .join("");
+  }
+
+  function getPublishedCustomPages() {
+    const pages = Array.isArray(data.customPages) ? data.customPages : [];
+    return pages
+      .map((page) => ({
+        ...page,
+        slug: slugify(page.slug || page.navTitle || page.title || ""),
+      }))
+      .filter((page) => Boolean(page.slug) && page.published !== false)
+      .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
   }
 
   function initContactForm() {
@@ -297,7 +521,6 @@
 
   function setVideo(selector, src, poster) {
     if (!src) return;
-
     const video = document.querySelector(selector);
     if (!video) return;
 
@@ -313,8 +536,20 @@
     video.src = src;
   }
 
-  function projectCardTemplate(project) {
-    return `<article class="project-card reveal"><img src="${escapeAttr(project.image || "")}" alt="${escapeAttr(project.title || "")}" loading="lazy" /><div class="project-content"><span>${escapeHtml(project.category || "")}</span><h3>${escapeHtml(project.title || "")}</h3><p>${escapeHtml(project.description || "")}</p></div></article>`;
+  function setText(selector, value) {
+    if (typeof value !== "string" || !value.trim()) return;
+    const node = document.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function setPlaceholder(selector, value) {
+    if (typeof value !== "string" || !value.trim()) return;
+    const node = document.querySelector(selector);
+    if (node) node.setAttribute("placeholder", value);
+  }
+
+  function projectCardTemplate(project, className = "") {
+    return `<article class="project-card ${className}"><img src="${escapeAttr(project.image || "")}" alt="${escapeAttr(project.title || "")}" loading="lazy" /><div class="project-content"><span>${escapeHtml(project.category || "")}</span><h3>${escapeHtml(project.title || "")}</h3><p>${escapeHtml(project.description || "")}</p></div></article>`;
   }
 
   function initRevealObserver() {
@@ -396,7 +631,7 @@
     if (PAGE !== "home" || typeof gsap === "undefined") return;
 
     const title = document.getElementById("hero-title");
-    const subtitle = document.querySelector(".hero-copy p");
+    const subtitle = document.querySelector("#home-hero-description");
     const media = document.querySelector(".hero-media");
     if (!title) return;
 
@@ -414,6 +649,56 @@
 
   function formatPrice(value) {
     return new Intl.NumberFormat("ru-RU").format(Number(value || 0));
+  }
+
+  function getCurrentSlug() {
+    const params = new URLSearchParams(window.location.search);
+    return slugify(params.get("slug") || "");
+  }
+
+  function slugify(value) {
+    return String(value || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9а-яё-\s]/gi, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 80);
+  }
+
+  function deepMerge(defaultValue, incoming) {
+    if (Array.isArray(defaultValue)) {
+      return Array.isArray(incoming) ? clone(incoming) : clone(defaultValue);
+    }
+
+    if (isObject(defaultValue)) {
+      const source = isObject(incoming) ? incoming : {};
+      const result = {};
+
+      Object.keys(defaultValue).forEach((key) => {
+        result[key] = deepMerge(defaultValue[key], source[key]);
+      });
+
+      Object.keys(source).forEach((key) => {
+        if (!(key in result)) {
+          result[key] = clone(source[key]);
+        }
+      });
+
+      return result;
+    }
+
+    return incoming === undefined || incoming === null ? defaultValue : incoming;
+  }
+
+  function isObject(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function clone(value) {
+    if (value === undefined) return undefined;
+    return JSON.parse(JSON.stringify(value));
   }
 
   function escapeHtml(value) {

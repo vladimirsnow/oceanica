@@ -1,0 +1,198 @@
+﻿{
+  "site": {
+    "brand": "Oceanica",
+    "footer": "© 2026 Oceanica. Аквариумы на заказ и сервисное обслуживание.",
+    "nav": {
+      "home": "Главная",
+      "projects": "Проекты",
+      "shop": "Каталог",
+      "contacts": "Контакты"
+    }
+  },
+  "media": {
+    "heroImage": "images/external/pexels-2131903-hero-background.jpg",
+    "heroPoster": "images/external/pexels-213399-hero-poster.jpg",
+    "heroVideo": "https://cdn.coverr.co/videos/coverr-fish-tank-5070/1080p.mp4",
+    "processVideo": "https://cdn.coverr.co/videos/coverr-fish-pond-4415/1080p.mp4",
+    "showroomVideo": "https://cdn.coverr.co/videos/coverr-fish-in-a-pond-2688/1080p.mp4"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Магазин аквариумов на заказ",
+      "title": "Аквариум, который становится частью интерьера",
+      "text": "Проектируем, изготавливаем и обслуживаем аквариумы для квартир, офисов и коммерческих пространств. Спокойный дизайн и аккуратная инженерия без лишнего шума.",
+      "primaryButtonText": "Смотреть проекты",
+      "secondaryButtonText": "Обсудить заказ",
+      "mediaNote": "Живое видео с материалами и фактурой воды в реальном проекте."
+    },
+    "stats": [
+      {
+        "value": 180,
+        "label": "реализованных систем"
+      },
+      {
+        "value": 11,
+        "label": "лет в аквариумистике"
+      },
+      {
+        "value": 24,
+        "label": "часа поддержка сервиса"
+      }
+    ],
+    "services": {
+      "title": "Что мы делаем",
+      "text": "Полный цикл работ: от концепции и чертежей до запуска, настройки света и регулярного ухода.",
+      "items": [
+        {
+          "title": "Проект и визуализация",
+          "text": "Подбираем форму, объём и систему фильтрации под ваш интерьер и сценарий эксплуатации."
+        },
+        {
+          "title": "Сборка и монтаж",
+          "text": "Изготавливаем аквариум, доставляем на объект и аккуратно интегрируем в мебель или стеновую нишу."
+        },
+        {
+          "title": "Сервис и поддержка",
+          "text": "Профилактика, подбор расходников, диагностика оборудования и обновление акваскейпа."
+        }
+      ]
+    },
+    "featured": {
+      "title": "Последние проекты",
+      "text": "Примеры реализованных решений: от домашних композиционных аквариумов до коммерческих инсталляций.",
+      "linkText": "Все кейсы"
+    },
+    "videos": {
+      "title": "Видео и атмосфера",
+      "text": "Ненавязчивые ролики помогают понять глубину и настроение будущего аквариума ещё до монтажа.",
+      "firstTitle": "Тихий водный ритм",
+      "secondTitle": "Акцентный интерьерный блок"
+    },
+    "aboutHeading": "О студии",
+    "aboutButtonText": "Заказать консультацию"
+  },
+  "projectsPage": {
+    "eyebrow": "Портфолио",
+    "title": "Проекты Oceanica",
+    "text": "Реальные объекты с разными задачами: декоративные аквариумы, витрины, встраиваемые системы и офисные композиции."
+  },
+  "shopPage": {
+    "eyebrow": "Каталог",
+    "title": "Аквариумы и оборудование",
+    "text": "Выбирайте готовые конфигурации или используйте позиции как основу для персонального комплекта под ваш проект."
+  },
+  "contactsPage": {
+    "eyebrow": "Контакты",
+    "title": "Обсудим ваш аквариум",
+    "text": "Напишите удобным способом, и мы подготовим концепт, смету и план работ под ваш объект.",
+    "cardTitle": "Связаться с нами",
+    "form": {
+      "nameLabel": "Имя",
+      "namePlaceholder": "Как к вам обращаться",
+      "contactLabel": "Телефон или email",
+      "contactPlaceholder": "+7 (...) или name@mail.com",
+      "commentLabel": "Комментарий",
+      "commentPlaceholder": "Кратко опишите задачу",
+      "submitText": "Отправить"
+    }
+  },
+  "projects": [
+    {
+      "id": 1,
+      "title": "Панорамный аквариум для пентхауса",
+      "category": "Частный интерьер",
+      "image": "images/external/pexels-325044-project-penthouse.jpg",
+      "description": "Встроенная система 900 литров с тихим переливом и автоматикой контроля температуры."
+    },
+    {
+      "id": 2,
+      "title": "Акцентная витрина для ресторана",
+      "category": "HoReCa",
+      "image": "images/external/pexels-1125979-project-restaurant.jpg",
+      "description": "Композиционный морской аквариум в зоне ожидания с режимом вечерней подсветки."
+    },
+    {
+      "id": 3,
+      "title": "Офисный модуль с живым рифом",
+      "category": "Коммерческий объект",
+      "image": "images/external/pexels-3012475-project-office.jpg",
+      "description": "Модуль 550 литров для open-space с скрытым техотсеком и недельным сервисом."
+    },
+    {
+      "id": 4,
+      "title": "Семейный акваскейп в гостиной",
+      "category": "Частный интерьер",
+      "image": "images/external/pexels-1431469-project-livingroom.jpg",
+      "description": "Низкошумная система пресной воды с подбором рыб и растений под интерьер."
+    }
+  ],
+  "products": [
+    {
+      "id": 101,
+      "name": "Oceanica Frame 600",
+      "price": 1290000,
+      "category": "Аквариумы",
+      "img": "images/external/pexels-18420707-catalog-frame600.jpg",
+      "description": "Премиальный аквариум 600 л с оптивайтом, тумбой и бесшумной фильтрацией."
+    },
+    {
+      "id": 102,
+      "name": "Oceanica Line 320",
+      "price": 790000,
+      "category": "Аквариумы",
+      "img": "images/external/pexels-18420812-catalog-line320.jpg",
+      "description": "Компактная система для квартиры: свет, фильтр, контроль подачи CO₂."
+    },
+    {
+      "id": 103,
+      "name": "Фильтрационный блок ProFlow X",
+      "price": 168000,
+      "category": "Оборудование",
+      "img": "images/external/pexels-3905050-catalog-proflowx.jpg",
+      "description": "Внешний фильтр с низким энергопотреблением для аквариумов до 800 литров."
+    },
+    {
+      "id": 104,
+      "name": "LED-светильник Reef Spectrum",
+      "price": 124000,
+      "category": "Оборудование",
+      "img": "images/external/pexels-4742439-catalog-reef-spectrum.jpg",
+      "description": "Регулируемый спектр света для пресноводных и морских систем."
+    },
+    {
+      "id": 105,
+      "name": "Пакет сервиса Care 12",
+      "price": 245000,
+      "category": "Сервис",
+      "img": "images/external/pexels-33322508-catalog-care12.jpg",
+      "description": "12 выездов в год, диагностика оборудования, химия воды и подбор расходников."
+    },
+    {
+      "id": 106,
+      "name": "Запуск и акваскейп под ключ",
+      "price": 195000,
+      "category": "Сервис",
+      "img": "images/external/pexels-31047031-catalog-aquascape.jpg",
+      "description": "Оформление, первичный запуск, подбор рыб, инструктаж и контроль в первые недели."
+    }
+  ],
+  "about": {
+    "title": "Создаём спокойные аквариумы, которые работают годами",
+    "text": "Oceanica занимается индивидуальными аквариумными системами: от технического проекта и производства до сервиса после запуска. Мы делаем упор на тихую работу, простое обслуживание и визуально чистую интеграцию в интерьер.",
+    "gallery": [
+      "images/external/pexels-35050316-about-gallery-01.jpg",
+      "images/external/pexels-34670878-about-gallery-02.jpg",
+      "images/external/pexels-34632409-about-gallery-03.jpg",
+      "images/external/pexels-35665806-about-gallery-04.jpg",
+      "images/external/pexels-34632394-about-gallery-05.jpg",
+      "images/external/pexels-16734581-about-gallery-06.jpg"
+    ],
+    "contacts": {
+      "phone": "+7 (700) 123-45-67",
+      "email": "info@oceanica.kz",
+      "address": "г. Алматы"
+    },
+    "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2907.911821190701!2d76.8821042!3d43.2113388!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x388368f1f6be8797%3A0x17d0f943ed043ba7!2z0JDQutCy0LDRgNC40YPQvNC90YvQuSDRgdCw0LvQvtC9IE9jZWFuaWNh!5e0!3m2!1sru!2skz!4v1770982662985!5m2!1sru!2skz"
+  },
+  "customPages": []
+}

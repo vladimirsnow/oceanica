@@ -1,295 +1,707 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <title>Oceanica | Admin Panel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oceanica | Админ-панель</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js" defer></script>
+    <script src="admin.js" defer></script>
   </head>
-  <body class="bg-[#0a0a0a] text-gray-200 font-sans p-8">
-    <div id="admin" class="max-w-5xl mx-auto">
-      <header
-        class="flex justify-between items-center mb-12 pb-6 border-b border-white/10"
-      >
-        <h1 class="text-2xl font-bold tracking-tighter">
-          OCEANICA <span class="text-blue-500 ml-2">CMS</span>
-        </h1>
-        <a
-          href="index.html"
-          class="text-xs uppercase border border-white/20 px-4 py-2 rounded hover:bg-white hover:text-black"
-          >На сайт</a
-        >
-      </header>
+  <body class="admin-body">
+    <div id="admin-app" class="admin-shell" v-cloak>
+      <section v-if="bootLoading" class="admin-login">
+        <h2>Загрузка панели</h2>
+        <p>Проверяем авторизацию и подключение к данным сайта.</p>
+      </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div class="md:col-span-1 space-y-6">
-          <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-            <h2 class="text-lg font-bold mb-4">Добавить контент</h2>
-            <select
-              v-model="type"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            >
-              <option value="products">Товар в магазин</option>
-              <option value="projects">Проект в портфолио</option>
-              <option value="about">О компании (About)</option>
-            </select>
+      <section v-else-if="!authenticated" class="admin-login">
+        <h2>Вход в админ-панель</h2>
+        <p>Введите пароль владельца для доступа к управлению контентом.</p>
 
-            <input
-              v-model="form.name"
-              placeholder="Заголовок/Название"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            />
-            <input
-              v-model="form.price"
-              v-if="type==='products'"
-              type="number"
-              placeholder="Цена"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            />
-            <input
-              v-model="form.img"
-              placeholder="URL изображения"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            />
+        <form @submit.prevent="login">
+          <label class="admin-field">
+            <span class="admin-field-label">Пароль администратора (auth.password)</span>
+            <input class="admin-input" type="password" v-model.trim="loginPassword" required minlength="8" />
+          </label>
+          <div class="admin-actions" style="margin-top: 0.75rem">
+            <button class="admin-btn admin-btn-primary" :disabled="actionLoading" type="submit">Войти</button>
+            <a class="admin-link" href="index.html">На сайт</a>
+          </div>
+        </form>
 
-            <textarea
-              v-model="form.description"
-              v-if="type==='projects' || type==='about'"
-              placeholder="Описание / Текст для About"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            ></textarea>
+        <p v-if="error" class="admin-message error" style="margin-top: 0.85rem">{{ error }}</p>
+      </section>
 
-            <input
-              v-model="form.gallery"
-              v-if="type==='about'"
-              placeholder="Gallery URLs (comma separated)"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            />
-            <input
-              v-model="form.contact"
-              v-if="type==='about'"
-              placeholder="Контакты (через запятую: телефон,email,адрес)"
-              class="w-full bg-black border border-white/20 p-3 rounded-lg mb-4 text-sm"
-            />
+      <template v-else>
+        <header class="admin-head">
+          <div>
+            <h1 class="admin-title">Oceanica CMS</h1>
+            <p class="admin-subtitle">
+              Удобное управление страницами, карточками, текстами и изображениями сайта.
+            </p>
+          </div>
+          <div class="admin-actions">
+            <button class="admin-btn admin-btn-primary" :disabled="actionLoading" @click="saveAll">Сохранить все изменения</button>
+            <button class="admin-btn" :disabled="actionLoading" @click="loadAdminData">Обновить из БД</button>
+            <a class="admin-link" href="index.html" target="_blank" rel="noreferrer">Открыть сайт</a>
+            <button class="admin-btn admin-btn-danger" :disabled="actionLoading" @click="logout">Выйти</button>
+          </div>
+        </header>
 
-            <button
-              @click="save"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition text-sm"
-            >
-              Опубликовать
-            </button>
+        <p v-if="message" class="admin-message">{{ message }}</p>
+        <p v-if="error" class="admin-message error">{{ error }}</p>
+        <p v-if="lastDeletedCustomPage" class="admin-message warn">
+          <span class="admin-message-inline">
+            Страница «{{ getCustomPageLabel(lastDeletedCustomPage.page, lastDeletedCustomPage.index) }}» удалена.
+            <button class="admin-undo-btn" type="button" @click="undoDeleteCustomPage">Отменить удаление</button>
+          </span>
+        </p>
 
-            <!-- PREVIEW -->
-            <div
-              class="mt-6 p-4 bg-white/3 rounded-lg"
-              v-if="form.name || form.img || form.description || form.price"
-            >
-              <h4 class="text-xs uppercase text-gray-400 mb-2">Превью</h4>
-              <div class="flex gap-4 items-center">
-                <img
-                  :src="preview.img"
-                  class="w-28 h-20 object-cover rounded-md"
-                  alt="preview"
-                />
-                <div>
-                  <div class="font-bold text-sm">{{ preview.name }}</div>
-                  <div class="text-sm text-gray-400">
-                    {{ preview.description }}
-                  </div>
-                  <div class="text-sm mt-2 font-semibold">
-                    {{ preview.price ? preview.price + ' ₸' : '' }}
-                  </div>
+        <nav class="admin-tabs">
+          <button class="admin-tab" :class="{ active: activeTab === 'site' }" @click="activeTab='site'">Сайт</button>
+          <button class="admin-tab" :class="{ active: activeTab === 'home' }" @click="activeTab='home'">Главная</button>
+          <button class="admin-tab" :class="{ active: activeTab === 'projects' }" @click="activeTab='projects'">Проекты</button>
+          <button class="admin-tab" :class="{ active: activeTab === 'shop' }" @click="activeTab='shop'">Каталог</button>
+          <button class="admin-tab" :class="{ active: activeTab === 'contacts' }" @click="activeTab='contacts'">Контакты</button>
+          <button class="admin-tab" :class="{ active: activeTab === 'pages' }" @click="activeTab='pages'">Доп. страницы</button>
+          <button class="admin-tab" :class="{ active: activeTab === 'json' }" @click="openJsonTab">JSON</button>
+        </nav>
+
+        <section v-if="activeTab === 'site'">
+          <article class="admin-panel">
+            <h3>Глобальные настройки сайта</h3>
+            <p class="admin-note">Эти поля меняют шапку и футер на всех страницах.</p>
+
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Название бренда в шапке (site.brand)</span>
+                <input class="admin-input" v-model="data.site.brand" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Текст футера внизу страниц (site.footer)</span>
+                <input class="admin-input" v-model="data.site.footer" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Название пункта меню «Главная» (site.nav.home)</span>
+                <input class="admin-input" v-model="data.site.nav.home" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Название пункта меню «Проекты» (site.nav.projects)</span>
+                <input class="admin-input" v-model="data.site.nav.projects" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Название пункта меню «Каталог» (site.nav.shop)</span>
+                <input class="admin-input" v-model="data.site.nav.shop" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Название пункта меню «Контакты» (site.nav.contacts)</span>
+                <input class="admin-input" v-model="data.site.nav.contacts" />
+              </label>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Загрузка изображений</h3>
+            <p class="admin-note">Файл загружается в `images/uploads`. Полученный путь можно вставлять в поля изображений.</p>
+
+            <div class="admin-inline">
+              <label class="admin-file-label">
+                Выбрать изображение
+                <input type="file" accept="image/*" @change="uploadStandalone" />
+              </label>
+              <input class="admin-input" :value="lastUploadedPath" readonly placeholder="Путь к последнему загруженному файлу" />
+              <button class="admin-btn" type="button" @click="copyLastUpload">Копировать путь</button>
+            </div>
+
+            <div class="admin-image-preview" v-if="isImagePath(lastUploadedPath)">
+              <img :src="lastUploadedPath" alt="Последнее загруженное изображение" />
+              <div class="admin-image-path">{{ lastUploadedPath }}</div>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Смена пароля администратора</h3>
+            <p class="admin-note">Пароль хранится в зашифрованном (hash) виде.</p>
+
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Текущий пароль (auth.currentPassword)</span>
+                <input class="admin-input" type="password" v-model="passwordForm.currentPassword" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Новый пароль, не короче 8 символов (auth.newPassword)</span>
+                <input class="admin-input" type="password" v-model="passwordForm.newPassword" minlength="8" />
+              </label>
+            </div>
+
+            <div class="admin-actions" style="margin-top: 0.7rem">
+              <button class="admin-btn" :disabled="actionLoading" @click="changePassword">Обновить пароль</button>
+            </div>
+          </article>
+        </section>
+        <section v-if="activeTab === 'home'">
+          <article class="admin-panel">
+            <h3>Главный экран и медиа</h3>
+            <p class="admin-note">Тексты и медиа для первого экрана на главной странице.</p>
+
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Короткая подпись над заголовком (home.hero.eyebrow)</span>
+                <input class="admin-input" v-model="data.home.hero.eyebrow" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Главный заголовок первого экрана (home.hero.title)</span>
+                <input class="admin-input" v-model="data.home.hero.title" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Описание под главным заголовком (home.hero.text)</span>
+                <textarea class="admin-textarea" v-model="data.home.hero.text"></textarea>
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Текст главной кнопки (home.hero.primaryButtonText)</span>
+                <input class="admin-input" v-model="data.home.hero.primaryButtonText" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Текст второй кнопки (home.hero.secondaryButtonText)</span>
+                <input class="admin-input" v-model="data.home.hero.secondaryButtonText" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Подпись поверх видео справа (home.hero.mediaNote)</span>
+                <input class="admin-input" v-model="data.home.hero.mediaNote" />
+              </label>
+
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Фоновое изображение главного экрана (media.heroImage)</span>
+                <div class="admin-inline">
+                  <input class="admin-input" v-model="data.media.heroImage" />
+                  <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadTo(data.media, 'heroImage', $event)" /></label>
                 </div>
+                <p class="admin-hint">Рекомендуемый размер: 1920 x 1080 px (16:9)</p>
+                <div class="admin-image-preview" v-if="isImagePath(data.media.heroImage)">
+                  <img :src="data.media.heroImage" alt="Превью heroImage" />
+                  <div class="admin-image-path">{{ data.media.heroImage }}</div>
+                </div>
+              </label>
+
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Постер для hero-видео (media.heroPoster)</span>
+                <div class="admin-inline">
+                  <input class="admin-input" v-model="data.media.heroPoster" />
+                  <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadTo(data.media, 'heroPoster', $event)" /></label>
+                </div>
+                <p class="admin-hint">Рекомендуемый размер: 1920 x 1080 px (16:9)</p>
+                <div class="admin-image-preview" v-if="isImagePath(data.media.heroPoster)">
+                  <img :src="data.media.heroPoster" alt="Превью heroPoster" />
+                  <div class="admin-image-path">{{ data.media.heroPoster }}</div>
+                </div>
+              </label>
+
+              <label class="admin-field">
+                <span class="admin-field-label">Ссылка на hero-видео (media.heroVideo)</span>
+                <input class="admin-input" v-model="data.media.heroVideo" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Ссылка на видео «Тихий водный ритм» (media.processVideo)</span>
+                <input class="admin-input" v-model="data.media.processVideo" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Ссылка на видео «Акцентный блок» (media.showroomVideo)</span>
+                <input class="admin-input" v-model="data.media.showroomVideo" />
+              </label>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Статистика и услуги на главной</h3>
+            <div class="admin-item" v-for="(item, idx) in data.home.stats" :key="`stat-${idx}`">
+              <div class="admin-item-head">
+                <p class="admin-item-title">Показатель {{ idx + 1 }}</p>
+                <button class="admin-btn admin-btn-danger" type="button" @click="removeAt(data.home.stats, idx)">Удалить</button>
+              </div>
+              <div class="admin-grid">
+                <label class="admin-field">
+                  <span class="admin-field-label">Числовое значение (home.stats[].value)</span>
+                  <input class="admin-input" type="number" v-model.number="item.value" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-field-label">Подпись под числом (home.stats[].label)</span>
+                  <input class="admin-input" v-model="item.label" />
+                </label>
               </div>
             </div>
-          </div>
-        </div>
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" type="button" @click="data.home.stats.push({ value: 0, label: '' })">Добавить показатель</button>
+            </div>
 
-        <div class="md:col-span-2 space-y-8">
-          <section>
-            <h3
-              class="text-sm font-bold uppercase text-gray-500 mb-4 tracking-widest"
-            >
-              Товары
-            </h3>
-            <div class="space-y-2">
-              <div
-                v-for="p in db.products"
-                :key="p.id"
-                class="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5"
+            <div class="admin-grid" style="margin-top: 0.75rem">
+              <label class="admin-field">
+                <span class="admin-field-label">Заголовок блока услуг (home.services.title)</span>
+                <input class="admin-input" v-model="data.home.services.title" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Описание блока услуг (home.services.text)</span>
+                <input class="admin-input" v-model="data.home.services.text" />
+              </label>
+            </div>
+
+            <div class="admin-item" v-for="(item, idx) in data.home.services.items" :key="`service-${idx}`">
+              <div class="admin-item-head">
+                <p class="admin-item-title">Карточка услуги {{ idx + 1 }}</p>
+                <button class="admin-btn admin-btn-danger" type="button" @click="removeAt(data.home.services.items, idx)">Удалить</button>
+              </div>
+              <div class="admin-grid">
+                <label class="admin-field">
+                  <span class="admin-field-label">Название услуги (home.services.items[].title)</span>
+                  <input class="admin-input" v-model="item.title" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-field-label">Описание услуги (home.services.items[].text)</span>
+                  <input class="admin-input" v-model="item.text" />
+                </label>
+              </div>
+            </div>
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" type="button" @click="data.home.services.items.push({ title: '', text: '' })">Добавить карточку услуги</button>
+            </div>
+
+            <div class="admin-grid" style="margin-top: 0.75rem">
+              <label class="admin-field">
+                <span class="admin-field-label">Заголовок блока «Последние проекты» (home.featured.title)</span>
+                <input class="admin-input" v-model="data.home.featured.title" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Описание блока «Последние проекты» (home.featured.text)</span>
+                <input class="admin-input" v-model="data.home.featured.text" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Текст ссылки на все проекты (home.featured.linkText)</span>
+                <input class="admin-input" v-model="data.home.featured.linkText" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Заголовок блока «Видео и атмосфера» (home.videos.title)</span>
+                <input class="admin-input" v-model="data.home.videos.title" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Описание блока «Видео и атмосфера» (home.videos.text)</span>
+                <input class="admin-input" v-model="data.home.videos.text" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Название первого ролика (home.videos.firstTitle)</span>
+                <input class="admin-input" v-model="data.home.videos.firstTitle" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Название второго ролика (home.videos.secondTitle)</span>
+                <input class="admin-input" v-model="data.home.videos.secondTitle" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Заголовок секции «О студии» на главной (home.aboutHeading)</span>
+                <input class="admin-input" v-model="data.home.aboutHeading" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Текст кнопки в секции «О студии» (home.aboutButtonText)</span>
+                <input class="admin-input" v-model="data.home.aboutButtonText" />
+              </label>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Блок «О студии» (на главной)</h3>
+            <p class="admin-note">Эти поля управляют секцией `about-layout` на главной странице.</p>
+
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Заголовок внутри блока «О студии» (about.title)</span>
+                <input class="admin-input" v-model="data.about.title" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Текст блока «О студии» (about.text)</span>
+                <textarea class="admin-textarea" v-model="data.about.text"></textarea>
+              </label>
+            </div>
+            <h4 style="margin-top: 0.75rem">Галерея блока «О студии»</h4>
+            <div class="admin-item" v-for="(image, idx) in data.about.gallery" :key="`gallery-${idx}`">
+              <div class="admin-item-head">
+                <p class="admin-item-title">Изображение галереи {{ idx + 1 }}</p>
+                <button class="admin-btn admin-btn-danger" type="button" @click="removeAt(data.about.gallery, idx)">Удалить</button>
+              </div>
+
+              <div class="admin-inline">
+                <input class="admin-input" v-model="data.about.gallery[idx]" />
+                <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadGallery(idx, $event)" /></label>
+              </div>
+              <p class="admin-hint">Рекомендуемый размер: 900 x 1125 px (4:5)</p>
+
+              <div class="admin-image-preview" v-if="isImagePath(data.about.gallery[idx])">
+                <img :src="data.about.gallery[idx]" alt="Превью галереи" />
+                <div class="admin-image-path">{{ data.about.gallery[idx] }}</div>
+              </div>
+            </div>
+
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" type="button" @click="data.about.gallery.push('')">Добавить изображение в галерею</button>
+            </div>
+          </article>
+        </section>
+
+        <section v-if="activeTab === 'projects'">
+          <article class="admin-panel">
+            <h3>Страница «Проекты»</h3>
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Короткая подпись над заголовком (projectsPage.eyebrow)</span>
+                <input class="admin-input" v-model="data.projectsPage.eyebrow" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Главный заголовок страницы (projectsPage.title)</span>
+                <input class="admin-input" v-model="data.projectsPage.title" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Описание под заголовком (projectsPage.text)</span>
+                <textarea class="admin-textarea" v-model="data.projectsPage.text"></textarea>
+              </label>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Карточки проектов</h3>
+            <div class="admin-item" v-for="(project, idx) in data.projects" :key="project.id || idx">
+              <div class="admin-item-head">
+                <p class="admin-item-title">Проект {{ idx + 1 }}</p>
+                <button class="admin-btn admin-btn-danger" type="button" @click="removeAt(data.projects, idx)">Удалить</button>
+              </div>
+
+              <div class="admin-grid">
+                <label class="admin-field">
+                  <span class="admin-field-label">Название проекта (projects[].title)</span>
+                  <input class="admin-input" v-model="project.title" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-field-label">Категория проекта (projects[].category)</span>
+                  <input class="admin-input" v-model="project.category" />
+                </label>
+                <label class="admin-field admin-field-wide">
+                  <span class="admin-field-label">Описание проекта (projects[].description)</span>
+                  <textarea class="admin-textarea" v-model="project.description"></textarea>
+                </label>
+                <label class="admin-field admin-field-wide">
+                  <span class="admin-field-label">Изображение проекта (projects[].image)</span>
+                  <div class="admin-inline">
+                    <input class="admin-input" v-model="project.image" />
+                    <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadTo(project, 'image', $event)" /></label>
+                  </div>
+                  <p class="admin-hint">Рекомендуемый размер: 1200 x 1600 px (3:4 или 4:5)</p>
+                  <div class="admin-image-preview" v-if="isImagePath(project.image)">
+                    <img :src="project.image" alt="Превью проекта" />
+                    <div class="admin-image-path">{{ project.image }}</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" type="button" @click="addProject">Добавить проект</button>
+            </div>
+          </article>
+        </section>
+        <section v-if="activeTab === 'shop'">
+          <article class="admin-panel">
+            <h3>Страница «Каталог»</h3>
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Короткая подпись над заголовком (shopPage.eyebrow)</span>
+                <input class="admin-input" v-model="data.shopPage.eyebrow" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Главный заголовок страницы (shopPage.title)</span>
+                <input class="admin-input" v-model="data.shopPage.title" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Описание под заголовком (shopPage.text)</span>
+                <textarea class="admin-textarea" v-model="data.shopPage.text"></textarea>
+              </label>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Карточки каталога</h3>
+            <div class="admin-item" v-for="(product, idx) in data.products" :key="product.id || idx">
+              <div class="admin-item-head">
+                <p class="admin-item-title">Товар {{ idx + 1 }}</p>
+                <button class="admin-btn admin-btn-danger" type="button" @click="removeAt(data.products, idx)">Удалить</button>
+              </div>
+
+              <div class="admin-grid">
+                <label class="admin-field">
+                  <span class="admin-field-label">Название товара (products[].name)</span>
+                  <input class="admin-input" v-model="product.name" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-field-label">Категория товара (products[].category)</span>
+                  <input class="admin-input" v-model="product.category" />
+                </label>
+                <label class="admin-field">
+                  <span class="admin-field-label">Цена в тенге (products[].price)</span>
+                  <input class="admin-input" type="number" v-model.number="product.price" />
+                </label>
+                <label class="admin-field admin-field-wide">
+                  <span class="admin-field-label">Описание товара (products[].description)</span>
+                  <textarea class="admin-textarea" v-model="product.description"></textarea>
+                </label>
+                <label class="admin-field admin-field-wide">
+                  <span class="admin-field-label">Изображение товара (products[].img)</span>
+                  <div class="admin-inline">
+                    <input class="admin-input" v-model="product.img" />
+                    <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadTo(product, 'img', $event)" /></label>
+                  </div>
+                  <p class="admin-hint">Рекомендуемый размер: 1200 x 900 px (4:3)</p>
+                  <div class="admin-image-preview" v-if="isImagePath(product.img)">
+                    <img :src="product.img" alt="Превью товара" />
+                    <div class="admin-image-path">{{ product.img }}</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" type="button" @click="addProduct">Добавить товар</button>
+            </div>
+          </article>
+        </section>
+
+        <section v-if="activeTab === 'contacts'">
+          <article class="admin-panel">
+            <h3>Страница «Контакты» и контактные данные</h3>
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Короткая подпись над заголовком (contactsPage.eyebrow)</span>
+                <input class="admin-input" v-model="data.contactsPage.eyebrow" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Главный заголовок страницы (contactsPage.title)</span>
+                <input class="admin-input" v-model="data.contactsPage.title" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Описание под заголовком (contactsPage.text)</span>
+                <textarea class="admin-textarea" v-model="data.contactsPage.text"></textarea>
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Заголовок карточки контактов (contactsPage.cardTitle)</span>
+                <input class="admin-input" v-model="data.contactsPage.cardTitle" />
+              </label>
+
+              <label class="admin-field">
+                <span class="admin-field-label">Телефон для карточки контактов (about.contacts.phone)</span>
+                <input class="admin-input" v-model="data.about.contacts.phone" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Email для карточки контактов (about.contacts.email)</span>
+                <input class="admin-input" v-model="data.about.contacts.email" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Адрес для карточки контактов (about.contacts.address)</span>
+                <input class="admin-input" v-model="data.about.contacts.address" />
+              </label>
+
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Ссылка на встроенную карту Google (about.mapEmbedUrl)</span>
+                <textarea class="admin-textarea" v-model="data.about.mapEmbedUrl"></textarea>
+              </label>
+            </div>
+          </article>
+
+          <article class="admin-panel">
+            <h3>Подписи формы обратной связи</h3>
+            <div class="admin-grid">
+              <label class="admin-field"><span class="admin-field-label">Подпись поля «Имя» (contactsPage.form.nameLabel)</span><input class="admin-input" v-model="data.contactsPage.form.nameLabel" /></label>
+              <label class="admin-field"><span class="admin-field-label">Подсказка поля «Имя» (contactsPage.form.namePlaceholder)</span><input class="admin-input" v-model="data.contactsPage.form.namePlaceholder" /></label>
+              <label class="admin-field"><span class="admin-field-label">Подпись поля «Контакт» (contactsPage.form.contactLabel)</span><input class="admin-input" v-model="data.contactsPage.form.contactLabel" /></label>
+              <label class="admin-field"><span class="admin-field-label">Подсказка поля «Контакт» (contactsPage.form.contactPlaceholder)</span><input class="admin-input" v-model="data.contactsPage.form.contactPlaceholder" /></label>
+              <label class="admin-field"><span class="admin-field-label">Подпись поля «Комментарий» (contactsPage.form.commentLabel)</span><input class="admin-input" v-model="data.contactsPage.form.commentLabel" /></label>
+              <label class="admin-field"><span class="admin-field-label">Подсказка поля «Комментарий» (contactsPage.form.commentPlaceholder)</span><input class="admin-input" v-model="data.contactsPage.form.commentPlaceholder" /></label>
+              <label class="admin-field"><span class="admin-field-label">Текст кнопки отправки (contactsPage.form.submitText)</span><input class="admin-input" v-model="data.contactsPage.form.submitText" /></label>
+            </div>
+          </article>
+        </section>
+        <section v-if="activeTab === 'pages'" class="admin-pages-layout">
+          <article class="admin-panel admin-page-menu">
+            <h3>Меню дополнительных страниц</h3>
+            <p class="admin-note">Выберите шаблон, создайте страницу и отредактируйте её под свои задачи.</p>
+
+            <h4 style="margin-top: 0.7rem">Шаблоны страниц</h4>
+            <div class="admin-template-list">
+              <button
+                v-for="template in pageTemplates"
+                :key="template.id"
+                type="button"
+                class="admin-template-card"
+                :class="{ active: selectedTemplateId === template.id }"
+                @click="selectedTemplateId = template.id"
               >
-                <span class="text-sm"
-                  >{{ p.name }} — <b>{{ p.price }} ₸</b></span
-                >
+                <strong>{{ template.title }}</strong>
+                <span>{{ template.description }}</span>
+              </button>
+            </div>
+
+            <div class="admin-actions" style="margin-top: 0.6rem">
+              <button class="admin-btn admin-btn-primary" type="button" @click="addCustomPageFromTemplate">
+                Создать по шаблону
+              </button>
+              <button class="admin-btn" type="button" @click="addCustomPage">Пустая страница</button>
+            </div>
+
+            <h4 style="margin-top: 0.85rem">Список страниц</h4>
+            <div class="admin-page-list" v-if="data.customPages.length">
+              <div class="admin-page-row" v-for="(page, idx) in data.customPages" :key="page.id || idx">
                 <button
-                  @click="remove('products', p.id)"
-                  class="text-red-500 text-xs hover:underline"
+                  class="admin-page-item"
+                  :class="{ active: selectedCustomPageIndex === idx }"
+                  type="button"
+                  @click="selectedCustomPageIndex = idx"
                 >
+                  <strong>{{ getCustomPageLabel(page, idx) }}</strong>
+                  <span>{{ getCustomPageSlug(page, idx) }}</span>
+                </button>
+                <button class="admin-btn admin-btn-danger admin-page-delete" type="button" @click="deleteCustomPage(idx)">
                   Удалить
                 </button>
               </div>
             </div>
-          </section>
 
-          <section>
-            <h3
-              class="text-sm font-bold uppercase text-gray-500 mb-4 tracking-widest"
-            >
-              Проекты
-            </h3>
-            <div class="space-y-2">
-              <div
-                v-for="p in db.projects"
-                :key="p.id"
-                class="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5"
-              >
-                <span class="text-sm">{{ p.title }}</span>
-                <button
-                  @click="remove('projects', p.id)"
-                  class="text-red-500 text-xs hover:underline"
-                >
-                  Удалить
-                </button>
+            <p class="admin-empty" v-else>Пока нет дополнительных страниц. Выберите шаблон и создайте первую страницу.</p>
+          </article>
+
+          <article class="admin-panel" v-if="selectedCustomPage">
+            <h3>Редактирование выбранной страницы</h3>
+            <p class="admin-note">Эта страница откроется по адресу `page.html?slug=...` и появится в меню сайта.</p>
+
+            <div class="admin-actions" style="margin-bottom: 0.5rem">
+              <button class="admin-btn admin-btn-danger" type="button" @click="deleteCustomPage(selectedCustomPageIndex)">
+                Удалить текущую страницу
+              </button>
+            </div>
+
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span class="admin-field-label">Название страницы в меню (customPages[].navTitle)</span>
+                <input class="admin-input" v-model="selectedCustomPage.navTitle" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Адрес страницы в ссылке (customPages[].slug)</span>
+                <input class="admin-input" v-model="selectedCustomPage.slug" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Порядок в меню (customPages[].order)</span>
+                <input class="admin-input" type="number" v-model.number="selectedCustomPage.order" />
+              </label>
+              <label class="admin-field admin-check">
+                <input type="checkbox" v-model="selectedCustomPage.published" />Показывать страницу на сайте (customPages[].published)
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Короткая подпись над заголовком (customPages[].eyebrow)</span>
+                <input class="admin-input" v-model="selectedCustomPage.eyebrow" />
+              </label>
+              <label class="admin-field">
+                <span class="admin-field-label">Главный заголовок страницы (customPages[].title)</span>
+                <input class="admin-input" v-model="selectedCustomPage.title" />
+              </label>
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Описание страницы под заголовком (customPages[].description)</span>
+                <textarea class="admin-textarea" v-model="selectedCustomPage.description"></textarea>
+              </label>
+
+              <label class="admin-field admin-field-wide">
+                <span class="admin-field-label">Главное изображение страницы (customPages[].heroImage)</span>
+                <div class="admin-inline">
+                  <input class="admin-input" v-model="selectedCustomPage.heroImage" />
+                  <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadTo(selectedCustomPage, 'heroImage', $event)" /></label>
+                </div>
+                <p class="admin-hint">Рекомендуемый размер: 1920 x 960 px (2:1)</p>
+                <div class="admin-image-preview" v-if="isImagePath(selectedCustomPage.heroImage)">
+                  <img :src="selectedCustomPage.heroImage" alt="Превью hero страницы" />
+                  <div class="admin-image-path">{{ selectedCustomPage.heroImage }}</div>
+                </div>
+              </label>
+            </div>
+
+            <h4 style="margin-top: 0.75rem">Блоки содержимого страницы</h4>
+            <div class="admin-item" v-for="(block, bIndex) in selectedCustomPage.blocks" :key="`block-${selectedCustomPage.id || selectedCustomPageIndex}-${bIndex}`">
+              <div class="admin-item-head">
+                <p class="admin-item-title">Блок {{ bIndex + 1 }}</p>
+                <button class="admin-btn admin-btn-danger" type="button" @click="removeAt(selectedCustomPage.blocks, bIndex)">Удалить блок</button>
+              </div>
+
+              <div class="admin-grid">
+                <label class="admin-field">
+                  <span class="admin-field-label">Заголовок блока (customPages[].blocks[].title)</span>
+                  <input class="admin-input" v-model="block.title" />
+                </label>
+                <label class="admin-field admin-field-wide">
+                  <span class="admin-field-label">Текст блока (customPages[].blocks[].text)</span>
+                  <textarea class="admin-textarea" v-model="block.text"></textarea>
+                </label>
+                <label class="admin-field admin-field-wide">
+                  <span class="admin-field-label">Изображение блока (customPages[].blocks[].image)</span>
+                  <div class="admin-inline">
+                    <input class="admin-input" v-model="block.image" />
+                    <label class="admin-file-label">Загрузить файл<input type="file" accept="image/*" @change="uploadTo(block, 'image', $event)" /></label>
+                  </div>
+                  <p class="admin-hint">Рекомендуемый размер: 1600 x 1000 px (16:10)</p>
+                  <div class="admin-image-preview" v-if="isImagePath(block.image)">
+                    <img :src="block.image" alt="Превью изображения блока" />
+                    <div class="admin-image-path">{{ block.image }}</div>
+                  </div>
+                </label>
               </div>
             </div>
-          </section>
-        </div>
-      </div>
+
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" type="button" @click="selectedCustomPage.blocks.push({ title: '', text: '', image: '' })">Добавить блок</button>
+            </div>
+
+            <h4 style="margin-top: 0.85rem">Предпросмотр страницы</h4>
+            <p class="admin-note">Переключайте устройства, чтобы проверить, как страница выглядит на разных экранах.</p>
+            <div class="admin-preview-toolbar">
+              <button
+                v-for="device in previewDevices"
+                :key="device.id"
+                type="button"
+                class="admin-preview-device"
+                :class="{ active: previewDevice === device.id }"
+                @click="previewDevice = device.id"
+              >
+                {{ device.label }} ({{ device.width }}px)
+              </button>
+            </div>
+            <div class="admin-preview-wrap">
+              <iframe class="admin-page-preview" :style="pagePreviewFrameStyle" :srcdoc="pagePreviewSrcdoc"></iframe>
+            </div>
+          </article>
+
+          <article class="admin-panel" v-else>
+            <h3>Нет выбранной страницы</h3>
+            <p class="admin-empty">Выберите шаблон и создайте страницу, затем откройте её в списке для редактирования.</p>
+          </article>
+        </section>
+
+        <section v-if="activeTab === 'json'">
+          <article class="admin-panel">
+            <h3>Расширенный режим JSON</h3>
+            <p class="admin-note">Используйте этот режим, если нужно редактировать контент вручную как структуру данных.</p>
+            <textarea class="admin-json" v-model="jsonEditor"></textarea>
+            <div class="admin-actions" style="margin-top: 0.65rem">
+              <button class="admin-btn" @click="syncJsonFromData">Обновить JSON из формы</button>
+              <button class="admin-btn" @click="applyJsonEditor">Применить JSON в форму</button>
+            </div>
+          </article>
+        </section>
+      </template>
     </div>
-
-    <script>
-      if (typeof DB !== "undefined") {
-        createApp({
-        data() {
-          return {
-            type: "products",
-            db: DB.getData(),
-            form: {
-              name: "",
-              price: 0,
-              img: "",
-              category: "Аквариумы",
-              description: "",
-              gallery: "",
-              contact: "",
-            },
-          };
-        },
-        computed: {
-          preview() {
-            if (this.type === "products") {
-              return {
-                name: this.form.name || "Название товара",
-                price: Number(this.form.price || 0),
-                img:
-                  this.form.img ||
-                  "https://via.placeholder.com/500x300?text=%D0%9F%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80",
-                description:
-                  this.form.description || "Короткое описание товара",
-              };
-            }
-            if (this.type === "projects") {
-              return {
-                name: this.form.name || "Название проекта",
-                img:
-                  this.form.img ||
-                  "https://via.placeholder.com/500x300?text=%D0%9F%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80",
-                description:
-                  this.form.description || "Короткое описание проекта",
-              };
-            }
-            return {
-              name: this.form.name || "About",
-              img: "",
-              description: this.form.description || "",
-            };
-          },
-        },
-        methods: {
-          async save() {
-            if (!this.form.name && this.type !== "about")
-              return alert("Введите название");
-
-            if (this.type === "products") {
-              const item = {
-                name: this.form.name,
-                price: Number(this.form.price || 0),
-                img: this.form.img,
-                category: this.form.category || "Оборудование",
-                description: this.form.description || "",
-              };
-              DB.addItem("products", item);
-              alert("Товар добавлен");
-            } else if (this.type === "projects") {
-              const item = {
-                title: this.form.name,
-                image: this.form.img,
-                category: this.form.category || "Бизнес",
-                description: this.form.description || "",
-              };
-              DB.addItem("projects", item);
-              alert("Проект добавлен");
-            } else if (this.type === "about") {
-              const gallery = this.form.gallery
-                ? this.form.gallery
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter(Boolean)
-                : [];
-              const contactParts = this.form.contact
-                ? this.form.contact.split(",").map((s) => s.trim())
-                : [];
-              const about = {
-                title: this.form.name || DB.getData().about.title,
-                text: this.form.description || DB.getData().about.text,
-                gallery,
-                contacts: {
-                  phone: contactParts[0] || "",
-                  email: contactParts[1] || "",
-                  address: contactParts[2] || "",
-                },
-              };
-              DB.updateAbout(about);
-              alert("Информация о компании обновлена");
-            }
-
-            this.db = DB.getData();
-            // триггерим изменение localStorage чтобы другие вкладки увидели обновления
-            localStorage.setItem("oceanica_db", JSON.stringify(this.db));
-
-            this.form = {
-              name: "",
-              price: 0,
-              img: "",
-              category: "Аквариумы",
-              description: "",
-              gallery: "",
-              contact: "",
-            };
-          },
-          remove(type, id) {
-            if (confirm("Удалить?")) {
-              DB.deleteItem(type, id);
-              this.db = DB.getData();
-            }
-          },
-        },
-        }).mount("#admin");
-      } else {
-        document.getElementById("admin").innerHTML = `
-          <div class="max-w-3xl mx-auto">
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-8">
-              <h1 class="text-2xl font-bold mb-4">OCEANICA CMS</h1>
-              <p class="text-gray-300">
-                Модуль данных временно отключён. Файл <code>db.js</code> удалён по запросу.
-              </p>
-              <p class="text-gray-400 mt-2">
-                Позже можно подключить новую БД и вернуть логику админ-панели.
-              </p>
-            </div>
-          </div>
-        `;
-      }
-    </script>
   </body>
 </html>

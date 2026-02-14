@@ -31,8 +31,6 @@
             <a class="nav-link" data-page="shop" href="shop.html">Каталог</a>
             <a class="nav-link" data-page="contacts" href="contacts.html">Контакты</a>
           </nav>
-
-
         </div>
       </header>
 
@@ -40,9 +38,9 @@
         <section class="page-wrap">
           <div class="container">
             <header class="page-header reveal">
-              <p class="eyebrow">Контакты</p>
-              <h1>Обсудим ваш аквариум</h1>
-              <p>
+              <p class="eyebrow" id="contacts-page-eyebrow">Контакты</p>
+              <h1 id="contacts-page-title">Обсудим ваш аквариум</h1>
+              <p id="contacts-page-description">
                 Напишите удобным способом, и мы подготовим концепт, смету и план работ под ваш
                 объект.
               </p>
@@ -50,7 +48,7 @@
 
             <div class="contact-layout">
               <article class="contact-card reveal">
-                <h3>Связаться с нами</h3>
+                <h3 id="contacts-card-title">Связаться с нами</h3>
                 <p>
                   Телефон:
                   <a id="contact-phone-link" href="tel:+77001234567"></a>
@@ -67,18 +65,18 @@
 
               <form class="contact-form reveal delay-1" id="contact-form">
                 <label>
-                  <span>Имя</span>
-                  <input type="text" placeholder="Как к вам обращаться" required />
+                  <span id="contact-form-name-label">Имя</span>
+                  <input id="contact-form-name" type="text" placeholder="Как к вам обращаться" required />
                 </label>
                 <label>
-                  <span>Телефон или email</span>
-                  <input type="text" placeholder="+7 (...) или name@mail.com" required />
+                  <span id="contact-form-contact-label">Телефон или email</span>
+                  <input id="contact-form-contact" type="text" placeholder="+7 (...) или name@mail.com" required />
                 </label>
                 <label>
-                  <span>Комментарий</span>
-                  <textarea rows="4" placeholder="Кратко опишите задачу"></textarea>
+                  <span id="contact-form-comment-label">Комментарий</span>
+                  <textarea id="contact-form-comment" rows="4" placeholder="Кратко опишите задачу"></textarea>
                 </label>
-                <button class="btn btn-primary" type="submit">Отправить</button>
+                <button class="btn btn-primary" id="contact-form-submit" type="submit">Отправить</button>
               </form>
             </div>
 
@@ -92,8 +90,6 @@
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
             ></iframe>
-            
-            
           </div>
         </section>
       </main>
@@ -104,4 +100,3 @@
     </div>
   </body>
 </html>
-
